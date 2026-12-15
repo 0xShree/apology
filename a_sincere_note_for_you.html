@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- =====================================================================
+         CUSTOMIZE HERE: Page Title (Appears in the browser tab)
+         ===================================================================== -->
+    <title>For Payel — A Quiet Note</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cormorant Garamond (editorial serif) & Plus Jakarta Sans (clean sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        sand: {
+                            50: '#FAF8F5',
+                            100: '#F4EFE8',
+                            200: '#E8DFD3',
+                            300: '#D5C6B3',
+                            800: '#3D352E',
+                            900: '#26211D',
+                        },
+                        clay: {
+                            500: '#B57B66',
+                            600: '#9E6450',
+                            700: '#824F3E',
+                        },
+                        sage: {
+                            100: '#E9EFEA',
+                            600: '#5A7260',
+                            700: '#465B4B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom subtle animations & tactile transitions */
+        body {
+            background-color: #FAF8F5;
+            color: #26211D;
+            overflow-x: hidden;
+        }
+
+        /* Envelope / Letter Reveal Transition */
+        .envelope-wrapper {
+            perspective: 1200px;
+        }
+
+        .letter-content {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transform: translateY(16px);
+            transition: max-height 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.9s ease 0.15s,
+                        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+        }
+
+        .letter-content.is-open {
+            max-height: 2200px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 3D Flip Card Mechanics */
+        .flip-card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Gentle Scroll Reveal */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .reveal-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom subtle paper texture overlay */
+        .paper-grain {
+            background-image: radial-gradient(rgba(61, 53, 46, 0.04) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-clay-500/20 selection:text-sand-900 paper-grain">
+
+    <!-- Subtle Top Progress Bar -->
+    <div id="scroll-progress" class="fixed top-0 left-0 h-1 bg-clay-500/70 z-50 transition-all duration-150" style="width: 0%;"></div>
+
+    <!-- =====================================================================
+         SECTION 1: OPENING & ACCOUNTABILITY LETTER (Interactive Envelope Reveal)
+         ===================================================================== -->
+    <header class="min-h-screen flex flex-col justify-center items-center px-5 py-16 sm:px-8 max-w-3xl mx-auto">
+        <div class="w-full text-center mb-8">
+            <p class="text-xs uppercase tracking-[0.25em] text-clay-600 font-medium mb-3">
+                No excuses &bull; Just honesty
+            </p>
+            <!-- CUSTOMIZE HERE: Her Name -->
+            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-normal text-sand-900 tracking-tight leading-tight">
+                For <span class="italic text-clay-600">Payel</span>
+            </h1>
+            <p class="mt-4 text-sm sm:text-base text-sand-800/75 max-w-md mx-auto leading-relaxed">
+                I made this quiet space because you deserve thoughtful words, real accountability, and zero pressure.
+            </p>
+        </div>
+
+        <!-- Interactive Sealed Note Card -->
+        <div id="envelope-card" class="w-full bg-white/90 backdrop-blur-sm border border-sand-200 rounded-2xl shadow-sm p-6 sm:p-10 transition-all duration-500">
+            <!-- Initial Sealed State Prompt -->
+            <div id="envelope-cover" class="text-center py-6">
+                <div class="w-14 h-14 mx-auto mb-5 rounded-full bg-sand-100 border border-sand-200 flex items-center justify-center text-clay-600">
+                    <!-- Minimalist Envelope SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                    </svg>
+                </div>
+                <h2 class="font-serif text-2xl sm:text-3xl text-sand-900 mb-2">I messed up, and I’m truly sorry.</h2>
+                <p class="text-sm text-sand-800/70 mb-7 max-w-sm mx-auto">
+                    Whenever you feel ready, tap below to read what I’ve been reflecting on.
+                </p>
+                <button id="open-letter-btn" type="button" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-sand-900 text-sand-50 text-sm font-medium tracking-wide hover:bg-clay-700 active:scale-[0.98] transition-all duration-200 shadow-sm cursor-pointer">
+                    <span>Open Letter</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Revealed Heartfelt Apology Letter -->
+            <div id="letter-body" class="letter-content">
+                <div class="border-b border-sand-200 pb-4 mb-6 flex items-center justify-between text-xs text-sand-800/60">
+                    <!-- CUSTOMIZE HERE: Date -->
+                    <span>Written on 15/12/26</span>
+                    <span>From Shreevathsa</span>
+                </div>
+
+                <!-- =========================================================
+                     CUSTOMIZE HERE: Edit the apology paragraphs to reflect
+                     specifically what happened and own your part honestly.
+                     ========================================================= -->
+                <div class="space-y-5 font-serif text-xl sm:text-2xl leading-relaxed text-sand-900">
+                    <p>Hey <span class="italic">Payel</span>,</p>
+
+                    <p>
+                        I’ve spent a lot of quiet time thinking about what happened and how my actions made you feel. I don’t want to brush past it, make excuses, or ask you to pretend everything is fine. You have every right to feel hurt and exhausted right now.
+                    </p>
+
+                    <p>
+                        <!-- Replace this bracketed section with your specific accountability -->
+                        I messed up when <span class="bg-sand-100 px-1.5 py-0.5 rounded text-clay-700">I reacted defensively instead of truly listening to what you were trying to tell me</span>. Looking back, I see how unfair that was to you, especially when all you wanted was to feel heard and valued.
+                    </p>
+
+                    <p>
+                        You mean far too much to me for me to let pride or carelessness get in the way of us. Whether you need time to think or want to talk things through slowly, I want you to know that I hear you, I respect your feelings, and I’m owning my part completely.
+                    </p>
+
+                    <p class="pt-2 text-lg sm:text-xl text-sand-800/85 italic">
+                        Always in your corner,<br>
+                        <span class="not-italic font-medium text-sand-900">— Shreevathsa</span>
+                    </p>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-sand-100 text-center">
+                    <a href="#memories" class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-clay-600 hover:text-sand-900 font-medium transition-colors py-2">
+                        <span>Keep scrolling gently</span>
+                        <svg class="w-3.5 h-3.5 animate-bounce" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         SECTION 2: REASONS I VALUE US (Interactive Flip Cards / Milestones)
+         ===================================================================== -->
+    <section id="memories" class="py-20 px-5 sm:px-8 max-w-5xl mx-auto reveal-on-scroll">
+        <div class="text-center max-w-xl mx-auto mb-12">
+            <p class="text-xs uppercase tracking-[0.2em] text-clay-600 font-medium mb-2">What Matters Most</p>
+            <h2 class="font-serif text-3xl sm:text-4xl text-sand-900 mb-3">Reasons I Value Us</h2>
+            <p class="text-sm text-sand-800/75 leading-relaxed">
+                Even in hard moments, I never lose sight of who you are and the little things we’ve built. Tap any card to flip it.
+            </p>
+        </div>
+
+        <!-- =================================================================
+             CUSTOMIZE HERE: Edit the 4 cards below with your own dates,
+             inside jokes, favorite memories, and what you admire about her.
+             ================================================================= -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+            <!-- Card 1 -->
+            <div class="flip-card h-64 sm:h-72" onclick="this.classList.toggle('flipped')" role="button" tabindex="0" aria-label="Flip memory card 1">
+                <div class="flip-card-inner">
+                    <!-- Front -->
+                    <div class="flip-card-front bg-white border border-sand-200 rounded-2xl p-7 flex flex-col justify-between shadow-sm hover:border-clay-500/40 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium uppercase tracking-wider text-clay-600 bg-sand-100 px-3 py-1 rounded-full">01 &bull; Where It Started</span>
+                            <span class="text-xs text-sand-800/50">Tap to flip</span>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-2xl sm:text-3xl text-sand-900 mb-1">Our First Date</h3>
+                            <p class="text-xs text-sand-800/60">That day at Cubbon park</p>
+                        </div>
+                    </div>
+                    <!-- Back -->
+                    <div class="flip-card-back bg-sand-900 text-sand-50 rounded-2xl p-7 flex flex-col justify-between shadow-md">
+                        <span class="text-xs uppercase tracking-widest text-clay-500">Memory Note</span>
+                        <p class="font-serif text-xl sm:text-2xl leading-relaxed text-sand-100">
+                            “I still remember how effortlessly we talked for hours until the park practically closed. That was the exact moment I knew you were special.”
+                        </p>
+                        <span class="text-xs text-sand-300/70">Tap to flip back</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="flip-card h-64 sm:h-72" onclick="this.classList.toggle('flipped')" role="button" tabindex="0" aria-label="Flip memory card 2">
+                <div class="flip-card-inner">
+                    <!-- Front -->
+                    <div class="flip-card-front bg-white border border-sand-200 rounded-2xl p-7 flex flex-col justify-between shadow-sm hover:border-clay-500/40 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium uppercase tracking-wider text-clay-600 bg-sand-100 px-3 py-1 rounded-full">02 • Inside Joke</span>
+                            <span class="text-xs text-sand-800/50">Tap to flip</span>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-2xl sm:text-3xl text-sand-900 mb-1">My Questionable Reels</h3>
+                            <p class="text-xs text-sand-800/60">Sent anyway, acknowledged always</p>
+                        </div>
+                    </div>
+                    <!-- Back -->
+                    <div class="flip-card-back bg-sand-900 text-sand-50 rounded-2xl p-7 flex flex-col justify-between shadow-md">
+                        <span class="text-xs uppercase tracking-widest text-clay-500">True Dedication</span>
+                        <p class="font-serif text-lg sm:text-xl leading-relaxed text-sand-100">
+                            “Even when my Instagram reels clearly don’t match your taste, you still watch and reply to every single one. That’s real love.”
+                        </p>
+                        <span class="text-xs text-sand-300/70">Tap to flip back</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="flip-card h-64 sm:h-72" onclick="this.classList.toggle('flipped')" role="button" tabindex="0" aria-label="Flip memory card 3">
+                <div class="flip-card-inner">
+                    <!-- Front -->
+                    <div class="flip-card-front bg-white border border-sand-200 rounded-2xl p-7 flex flex-col justify-between shadow-sm hover:border-clay-500/40 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium uppercase tracking-wider text-clay-600 bg-sand-100 px-3 py-1 rounded-full">03 &bull; Who You Are</span>
+                            <span class="text-xs text-sand-800/50">Tap to flip</span>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-2xl sm:text-3xl text-sand-900 mb-1">Your Kindness &amp; Depth</h3>
+                            <p class="text-xs text-sand-800/60">Something I genuinely admire</p>
+                        </div>
+                    </div>
+                    <!-- Back -->
+                    <div class="flip-card-back bg-sand-900 text-sand-50 rounded-2xl p-7 flex flex-col justify-between shadow-md">
+                        <span class="text-xs uppercase tracking-widest text-clay-500">Appreciation</span>
+                        <p class="font-serif text-xl sm:text-2xl leading-relaxed text-sand-100">
+                            “The way you care so deeply for the people in your life, and how you always notice when someone needs a little extra warmth.”
+                        </p>
+                        <span class="text-xs text-sand-300/70">Tap to flip back</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="flip-card h-64 sm:h-72" onclick="this.classList.toggle('flipped')" role="button" tabindex="0" aria-label="Flip memory card 4">
+                <div class="flip-card-inner">
+                    <!-- Front -->
+                    <div class="flip-card-front bg-white border border-sand-200 rounded-2xl p-7 flex flex-col justify-between shadow-sm hover:border-clay-500/40 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium uppercase tracking-wider text-clay-600 bg-sand-100 px-3 py-1 rounded-full">04 &bull; Quiet Moments</span>
+                            <span class="text-xs text-sand-800/50">Tap to flip</span>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-2xl sm:text-3xl text-sand-900 mb-1">Favorite Simple Ritual</h3>
+                            <p class="text-xs text-sand-800/60">Always try new things and keep</p>
+                        </div>
+                    </div>
+                    <!-- Back -->
+                    <div class="flip-card-back bg-sand-900 text-sand-50 rounded-2xl p-7 flex flex-col justify-between shadow-md">
+                        <span class="text-xs uppercase tracking-widest text-clay-500">What Inspires Me</span>
+                        <p class="font-serif text-lg sm:text-xl leading-relaxed text-sand-100">
+                            “I love the energy you bring to every new passion—from getting lost in books and crochet to starting your own classes. Watching you chase what excites you is my favorite thing.”
+                        </p>
+                        <span class="text-xs text-sand-300/70">Tap to flip back</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 3: MY PROMISES TO DO BETTER (Actionable Commitments)
+         ===================================================================== -->
+    <section id="promises" class="py-20 px-5 sm:px-8 max-w-3xl mx-auto reveal-on-scroll">
+        <div class="bg-white border border-sand-200 rounded-3xl p-7 sm:p-12 shadow-sm">
+            <div class="mb-8">
+                <p class="text-xs uppercase tracking-[0.2em] text-clay-600 font-medium mb-2">Actions Over Words</p>
+                <h2 class="font-serif text-3xl sm:text-4xl text-sand-900 mb-3">My Promises to Do Better</h2>
+                <p class="text-sm text-sand-800/75 leading-relaxed">
+                    An apology only matters if it leads to real change. Here is what I am actively holding myself accountable to—tap each item to read how I plan to practice it.
+                </p>
+            </div>
+
+            <!-- =============================================================
+                 CUSTOMIZE HERE: Edit these 4 commitments so they directly
+                 address what matters most in your relationship.
+                 ============================================================= -->
+            <div class="space-y-4" id="promise-list">
+
+                <!-- Commitment 1 -->
+                <div class="promise-item border border-sand-200 rounded-2xl p-5 transition-all duration-300 hover:bg-sand-50/80 cursor-pointer" onclick="togglePromise(this)">
+                    <div class="flex items-start gap-4">
+                        <div class="promise-check mt-0.5 w-6 h-6 rounded-full border-2 border-sand-300 flex items-center justify-center shrink-0 transition-colors">
+                            <svg class="w-3.5 h-3.5 text-white opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="font-medium text-sand-900 text-base sm:text-lg">Listening to understand, not to defend</h3>
+                                <span class="text-xs text-clay-600 shrink-0 promise-toggle-label">Details +</span>
+                            </div>
+                            <p class="promise-detail hidden mt-2.5 text-sm text-sand-800/80 leading-relaxed border-t border-sand-200/70 pt-2.5">
+                                When you share something that hurts or frustrates you, I will pause, put my ego aside, and focus entirely on understanding your perspective before reacting.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Commitment 2 -->
+                <div class="promise-item border border-sand-200 rounded-2xl p-5 transition-all duration-300 hover:bg-sand-50/80 cursor-pointer" onclick="togglePromise(this)">
+                    <div class="flex items-start gap-4">
+                        <div class="promise-check mt-0.5 w-6 h-6 rounded-full border-2 border-sand-300 flex items-center justify-center shrink-0 transition-colors">
+                            <svg class="w-3.5 h-3.5 text-white opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="font-medium text-sand-900 text-base sm:text-lg">Respecting your space and emotional pace</h3>
+                                <span class="text-xs text-clay-600 shrink-0 promise-toggle-label">Details +</span>
+                            </div>
+                            <p class="promise-detail hidden mt-2.5 text-sm text-sand-800/80 leading-relaxed border-t border-sand-200/70 pt-2.5">
+                                When things feel overwhelming, I won’t crowd you or rush you into resolving things on my timeline. Your need for breathing room is valid and safe with me.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Commitment 3 -->
+                <div class="promise-item border border-sand-200 rounded-2xl p-5 transition-all duration-300 hover:bg-sand-50/80 cursor-pointer" onclick="togglePromise(this)">
+                    <div class="flex items-start gap-4">
+                        <div class="promise-check mt-0.5 w-6 h-6 rounded-full border-2 border-sand-300 flex items-center justify-center shrink-0 transition-colors">
+                            <svg class="w-3.5 h-3.5 text-white opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="font-medium text-sand-900 text-base sm:text-lg">Communicating honestly before small things build up</h3>
+                                <span class="text-xs text-clay-600 shrink-0 promise-toggle-label">Details +</span>
+                            </div>
+                            <p class="promise-detail hidden mt-2.5 text-sm text-sand-800/80 leading-relaxed border-t border-sand-200/70 pt-2.5">
+                                Instead of bottling things up or shutting down, I promise to bring up how I’m feeling calmly, clearly, and with kindness.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Commitment 4 -->
+                <div class="promise-item border border-sand-200 rounded-2xl p-5 transition-all duration-300 hover:bg-sand-50/80 cursor-pointer" onclick="togglePromise(this)">
+                    <div class="flex items-start gap-4">
+                        <div class="promise-check mt-0.5 w-6 h-6 rounded-full border-2 border-sand-300 flex items-center justify-center shrink-0 transition-colors">
+                            <svg class="w-3.5 h-3.5 text-white opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="font-medium text-sand-900 text-base sm:text-lg">Showing up consistently in the everyday moments</h3>
+                                <span class="text-xs text-clay-600 shrink-0 promise-toggle-label">Details +</span>
+                            </div>
+                            <p class="promise-detail hidden mt-2.5 text-sm text-sand-800/80 leading-relaxed border-t border-sand-200/70 pt-2.5">
+                                Never taking your time, patience, or presence for granted—and making sure you feel appreciated every day, not just when things go wrong.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 4: NO-PRESSURE CLOSING & CHOICE SELECTOR
+         ===================================================================== -->
+    <footer id="next-steps" class="py-20 px-5 sm:px-8 max-w-2xl mx-auto text-center reveal-on-scroll">
+        <p class="text-xs uppercase tracking-[0.2em] text-clay-600 font-medium mb-3">Completely At Your Pace</p>
+        <h2 class="font-serif text-3xl sm:text-4xl text-sand-900 mb-4 leading-snug">
+            Whenever you’re ready to talk—whether it’s over coffee, a walk, or just a text—I’m here.
+        </h2>
+        <p class="text-sm text-sand-800/75 mb-9 max-w-md mx-auto leading-relaxed">
+            You don’t owe me an immediate answer. If you’d like to let me know where your head is at right now, pick whichever feels right for you:
+        </p>
+
+        <!-- Choice Selector Buttons -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 mb-8" role="group" aria-label="Choose how you want to proceed">
+            <button type="button" onclick="selectChoice('coffee')" id="btn-coffee" class="choice-btn px-5 py-3.5 rounded-2xl border border-sand-300 bg-white text-sand-900 text-sm font-medium hover:border-clay-600 hover:bg-sand-100/60 transition-all cursor-pointer">
+                ☕ Coffee &amp; a calm talk
+            </button>
+            <button type="button" onclick="selectChoice('text')" id="btn-text" class="choice-btn px-5 py-3.5 rounded-2xl border border-sand-300 bg-white text-sand-900 text-sm font-medium hover:border-clay-600 hover:bg-sand-100/60 transition-all cursor-pointer">
+                💬 Send me a message first
+            </button>
+            <button type="button" onclick="selectChoice('space')" id="btn-space" class="choice-btn px-5 py-3.5 rounded-2xl border border-sand-300 bg-white text-sand-900 text-sm font-medium hover:border-sage-600 hover:bg-sage-100/60 transition-all cursor-pointer">
+                🌿 I still need a little space
+            </button>
+        </div>
+
+        <!-- Dynamic Respectful Response Box -->
+        <div id="choice-response-box" class="hidden bg-white border border-sand-200 rounded-2xl p-6 sm:p-8 shadow-sm text-left transition-all duration-300">
+            <p id="choice-response-title" class="font-serif text-2xl text-sand-900 mb-2"></p>
+            <p id="choice-response-text" class="text-sm text-sand-800/80 leading-relaxed mb-5"></p>
+
+            <!-- Optional One-Tap Copy Message Helper (No backend needed on GitHub Pages) -->
+            <div class="bg-sand-50 border border-sand-200/80 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p id="suggested-reply-text" class="text-xs text-sand-800/80 italic"></p>
+                <button type="button" onclick="copySuggestedReply()" id="copy-reply-btn" class="shrink-0 px-3.5 py-2 rounded-lg bg-sand-900 text-sand-50 text-xs font-medium hover:bg-clay-700 transition-colors cursor-pointer">
+                    Copy text to send
+                </button>
+            </div>
+        </div>
+
+        <p class="mt-16 text-xs text-sand-800/45">
+            Made with honesty and care, just for you.
+        </p>
+    </footer>
+
+    <!-- =====================================================================
+         JAVASCRIPT: Smooth Interactions, Flip Cards, Promises & Choice Handler
+         ===================================================================== -->
+    <script>
+        // 1. Envelope / Letter Reveal Interaction
+        const openLetterBtn = document.getElementById('open-letter-btn');
+        const envelopeCover = document.getElementById('envelope-cover');
+        const letterBody = document.getElementById('letter-body');
+
+        openLetterBtn.addEventListener('click', () => {
+            envelopeCover.style.display = 'none';
+            letterBody.classList.add('is-open');
+        });
+
+        // Allow keyboard Enter/Space on flip cards for accessibility
+        document.querySelectorAll('.flip-card').forEach(card => {
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    card.classList.toggle('flipped');
+                }
+            });
+        });
+
+        // 2. Promise Accordion / Check Interaction
+        function togglePromise(element) {
+            const detail = element.querySelector('.promise-detail');
+            const label = element.querySelector('.promise-toggle-label');
+            const checkCircle = element.querySelector('.promise-check');
+            const checkIcon = checkCircle.querySelector('svg');
+
+            const isHidden = detail.classList.contains('hidden');
+
+            if (isHidden) {
+                detail.classList.remove('hidden');
+                label.textContent = 'Close −';
+                checkCircle.classList.remove('border-sand-300');
+                checkCircle.classList.add('bg-sage-600', 'border-sage-600');
+                checkIcon.classList.remove('opacity-0');
+            } else {
+                detail.classList.add('hidden');
+                label.textContent = 'Details +';
+            }
+        }
+
+        // 3. No-Pressure Closing Choice Selector
+        const responses = {
+            coffee: {
+                title: "Whenever you say the word.",
+                text: "No pressure, no heavy expectations—just a quiet coffee or a walk whenever fits your schedule. You pick the place and time, and I’ll be there ready to listen.",
+                reply: "“Hey, I read what you made. Let’s grab a coffee and talk calmly when we’re both free.”"
+            },
+            text: {
+                title: "Starting slow over text is completely okay.",
+                text: "Take all the time you need. Whenever you feel ready, drop me a quick message—even a single word—and we can go from there at whatever pace feels comfortable for you.",
+                reply: "“Hey, I saw the page you sent. I’m not quite ready to meet yet, but we can text a bit.”"
+            },
+            space: {
+                title: "I hear you, and I completely respect your space.",
+                text: "Thank you for being honest about what you need right now. I won’t crowd your phone or pressure you. Take all the quiet time you need—I’ll be right here if and when you ever feel ready.",
+                reply: "“Hey, I saw what you wrote. I appreciate it, and I still need some space right now.”"
+            }
+        };
+
+        let currentReply = "";
+
+        function selectChoice(choiceKey) {
+            const data = responses[choiceKey];
+            if (!data) return;
+
+            // Reset button active styles
+            document.querySelectorAll('.choice-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-clay-500', 'bg-sand-100', 'border-clay-600');
+            });
+
+            // Highlight selected button
+            const activeBtn = document.getElementById(`btn-${choiceKey}`);
+            if (activeBtn) {
+                activeBtn.classList.add('ring-2', 'ring-clay-500', 'bg-sand-100', 'border-clay-600');
+            }
+
+            // Populate and reveal response box
+            const responseBox = document.getElementById('choice-response-box');
+            document.getElementById('choice-response-title').textContent = data.title;
+            document.getElementById('choice-response-text').textContent = data.text;
+            document.getElementById('suggested-reply-text').textContent = data.reply;
+            currentReply = data.reply.replace(/^“|”$/g, '');
+
+            // Reset copy button label
+            const copyBtn = document.getElementById('copy-reply-btn');
+            copyBtn.textContent = 'Copy text to send';
+
+            responseBox.classList.remove('hidden');
+            responseBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Copy suggested text to clipboard using fallback-safe execCommand
+        function copySuggestedReply() {
+            if (!currentReply) return;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = currentReply;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                const copyBtn = document.getElementById('copy-reply-btn');
+                copyBtn.textContent = 'Copied ✓';
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy text to send';
+                }, 2500);
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // 4. Scroll Progress Bar & Gentle Fade-In Observer
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+            document.getElementById('scroll-progress').style.width = scrolled + '%';
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal-on-scroll').forEach(section => {
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
